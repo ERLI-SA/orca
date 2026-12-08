@@ -129,7 +129,12 @@ jobs:
           # each one a distinct, higher version. See ORCA_ERLI_BUILD_NUMBER in the
           # builder config.
           build=$((GITHUB_RUN_NUMBER + ERLI_BUILD_NUMBER_OFFSET))
-          tag="erli-v${upstream}-${build}"
+          # Why the tag is `v` + the app version: the in-app updater reads tags from
+          # the releases.atom feed and keeps only `v<semver>` ones
+          # (normalizeTagToVersion in updater-prerelease-feed.ts). `erli-v<upstream>-<build>`
+          # was dropped, so installed builds reported "Couldn't reach the update server".
+          # Keep this in sync with buildErliVersion() in config/electron-builder.config.cjs.
+          tag="v2.0.${build}-erli-upstream.${upstream}"
           sha="$(git rev-parse HEAD)"
           echo "upstream=$upstream" >>"$GITHUB_OUTPUT"
           echo "build_number=$build" >>"$GITHUB_OUTPUT"
