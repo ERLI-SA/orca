@@ -1,5 +1,4 @@
 import { tmpdir } from 'node:os'
-import { assertCapabilityEnabled } from '../../../shared/disabled-capabilities'
 import {
   PLUGIN_MARKETPLACE_FILENAME,
   pluginMarketplaceSchema,
@@ -43,8 +42,6 @@ export type PluginMarketplaceFetchResult = {
 export async function fetchPluginMarketplace(
   source: PluginMarketplaceRegisteredSource
 ): Promise<PluginMarketplaceFetchResult> {
-  // Why: seeding the official and community catalogs clones them on launch.
-  assertCapabilityEnabled('plugins')
   const { commit, value } = await readPluginGitCommit(
     {
       url: source.source.url,
@@ -126,7 +123,8 @@ async function readMarketplaceAtCommit(
   return extractCatalogImages(
     index,
     readBlob,
-    (entry, read) => fillMonorepoReleaseImages(entry, catalogUrl, read, memo),
+    (entry, read, remainingBudget) =>
+      fillMonorepoReleaseImages(entry, catalogUrl, read, memo, remainingBudget),
     memo
   )
 }
@@ -160,7 +158,8 @@ async function extractBatchedMarketplaceImages(
     const extracted = await extractCatalogImages(
       index,
       readBlob,
-      (entry, read) => fillMonorepoReleaseImages(entry, catalogUrl, read, state.memo),
+      (entry, read, remainingBudget) =>
+        fillMonorepoReleaseImages(entry, catalogUrl, read, state.memo, remainingBudget),
       state.memo
     )
     if (missing.size === 0) {
