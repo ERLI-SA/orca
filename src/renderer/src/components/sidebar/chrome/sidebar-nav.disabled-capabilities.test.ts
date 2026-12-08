@@ -17,7 +17,7 @@ describe('capability gates outside Settings', () => {
     return load()
   }
 
-  it('hides the sidebar Orca Mobile entry even though its setting defaults to on', async () => {
+  it('hides the sidebar Orca Mobile entry even when its setting is on', async () => {
     const { shouldShowMobileButton } = await withDisabled('mobile', () => import('./SidebarNav'))
     expect(shouldShowMobileButton({ showMobileButton: true })).toBe(false)
     expect(shouldShowMobileButton(undefined)).toBe(false)
@@ -25,7 +25,9 @@ describe('capability gates outside Settings', () => {
 
   it('keeps the sidebar Orca Mobile entry when the capability ships', async () => {
     const { shouldShowMobileButton } = await withDisabled('', () => import('./SidebarNav'))
-    expect(shouldShowMobileButton(undefined)).toBe(true)
+    // Upstream made the entry opt-in in 1.4.286: migrated profiles carry an explicit true.
+    expect(shouldShowMobileButton({ showMobileButton: true })).toBe(true)
+    expect(shouldShowMobileButton(undefined)).toBe(false)
     expect(shouldShowMobileButton({ showMobileButton: false })).toBe(false)
   })
 
