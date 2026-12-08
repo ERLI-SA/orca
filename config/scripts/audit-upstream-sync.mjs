@@ -59,6 +59,7 @@ export const FORK_OWNED_PATHS = [
   'src/main/updater/releases/updater-latest-stable-release.ts',
   'src/main/updater/releases/updater-prerelease-feed.ts',
   'src/main/updater/releases/updater-release-readiness.ts',
+  'src/main/updater/updater-generic-feed-options.ts',
   'src/renderer/src/components/new-workspace/run-target/RunTargetSubmenus.tsx',
   'src/renderer/src/components/settings/appearance/AppearanceWindowSidebarSection.tsx',
   'src/renderer/src/components/sidebar/project-admission/host-selection/AddRepoHostSelector.tsx',
