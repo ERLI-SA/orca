@@ -35,6 +35,7 @@ export const FORK_OWNED_PATHS = [
   'config/build-plugins/erli-defines.ts',
   'config/electron-builder.config.cjs',
   'config/tsconfig.cli.json',
+  'config/tsconfig.tc.bot-evals.json',
   'config/tsconfig.tc.web.json',
   'config/tsconfig.web.json',
   'electron.vite.config.ts',
