@@ -66,7 +66,10 @@ function createSession(ptyId: string): {
     lastTerminalInputAt: Number.NEGATIVE_INFINITY,
     transport: { getPtyId: () => ptyId },
     processExitStateByPtyId: new Map(),
-    currentProcessExitState: { inputAttempt: { attempted: false }, detector: { detected: () => false } },
+    currentProcessExitState: {
+      inputAttempt: { attempted: false },
+      detector: { detected: () => false }
+    },
     deps: {
       tabId: 'tab-1',
       paneTransportsRef: { current: new Map() },

@@ -65,7 +65,9 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
   // Why the group loads nothing when the capability is off: a build without
   // computer use must not serve `computer.*`, even to a caller that names it. (ERLI fork)
   prefixRpcMethodGroup(['computer.'], async () =>
-    isCapabilityEnabled('computer-use') ? (await import('./computer/computer')).COMPUTER_METHODS : []
+    isCapabilityEnabled('computer-use')
+      ? (await import('./computer/computer')).COMPUTER_METHODS
+      : []
   ),
   prefixRpcMethodGroup(['automation.', 'runtime.automaticWork.'], async () => {
     const [{ AUTOMATION_METHODS }, { AUTOMATIC_WORK_METHODS }] = await Promise.all([

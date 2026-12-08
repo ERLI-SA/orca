@@ -1,6 +1,9 @@
 import { net } from 'electron'
 import { parse } from 'yaml'
-import { MAIN_RELEASE_REPO, WINDOWS_ARM64_UPDATE_CHANNEL } from '../../../shared/updater/release-channel'
+import {
+  MAIN_RELEASE_REPO,
+  WINDOWS_ARM64_UPDATE_CHANNEL
+} from '../../../shared/updater/release-channel'
 import { readManifestDaemonProtocolVersion } from '../../../shared/updater/daemon-protocol-downgrade'
 import { isWindowsArm64 } from '../../windows-arm64'
 
