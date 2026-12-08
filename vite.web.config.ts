@@ -3,6 +3,8 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { createKatexWoff2OnlyPlugin } from './config/build-plugins/katex-woff2-only'
+import { createMinifyLocaleJsonPlugin } from './config/build-plugins/minify-locale-json'
 import { createPdfjsViewerAssetsPlugin } from './config/build-plugins/pdfjs-viewer-assets'
 import { createViteCacheRetentionPlugin } from './config/build-plugins/vite-cache-retention'
 import {
@@ -20,11 +22,12 @@ export default defineConfig({
   plugins: [
     react(reactPluginOptions()),
     tailwindcss(),
+    createKatexWoff2OnlyPlugin(),
+    createMinifyLocaleJsonPlugin(),
     createPdfjsViewerAssetsPlugin(),
     createViteCacheRetentionPlugin()
   ],
   define: {
-    ORCA_FEATURE_WALL_ENABLED: 'true',
     // Why mirrored from electron.vite.config.ts: `orca serve` builds this bundle
     // from the same renderer sources, and a capability disabled in the desktop
     // app must not reappear in its web client.
@@ -40,6 +43,10 @@ export default defineConfig({
   resolve: {
     alias: {
       ...markdownParserAliases,
+      // Pin the browser-safe UMD entry so an unpatched package.json cannot bundle lib/addon-ligatures.mjs (which imports node:diagnostics_channel).
+      '@xterm/addon-ligatures': resolve(
+        'node_modules/@xterm/addon-ligatures/lib/addon-ligatures.js'
+      ),
       '@renderer': resolve('src/renderer/src'),
       '@': resolve('src/renderer/src')
     }
@@ -49,12 +56,17 @@ export default defineConfig({
     emptyOutDir: true,
     reportCompressedSize: false,
     chunkSizeWarningLimit: RENDERER_CHUNK_SIZE_WARNING_LIMIT_KB,
+    target: 'es2020',
     rollupOptions: {
       input: resolve('src/renderer/web-index.html'),
-      onwarn: ignoreIneffectiveDynamicImport
+      onwarn: ignoreIneffectiveDynamicImport,
+      output: { charset: 'ascii' }
     }
   },
   worker: {
-    format: 'es'
+    format: 'es',
+    rollupOptions: {
+      output: { charset: 'ascii' }
+    }
   }
 })

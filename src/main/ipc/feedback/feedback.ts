@@ -1,6 +1,7 @@
 import os from 'node:os'
 import { isCapabilityEnabled } from '../../../shared/disabled-capabilities'
 import { app, ipcMain } from 'electron'
+import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { readFeedbackImagesDelivered, validateFeedbackImages } from './feedback-image-attachments'
 import type {
   FeedbackRequestFailure,
@@ -211,15 +212,17 @@ export async function submitFeedback(
   }
 }
 
-export function registerFeedbackHandlers(): void {
+export function registerFeedbackHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   // Why the channel is left unregistered rather than made to refuse: it posts
   // repository context to www.onorca.dev, and an unhandled channel rejects any
   // caller that reaches past the hidden menu entry. (ERLI fork)
   if (!isCapabilityEnabled('feedback')) {
     return
   }
-  ipcMain.removeHandler('feedback:submit')
-  ipcMain.handle('feedback:submit', (_event, args: FeedbackSubmitArgs) => {
+  if (ipc === ipcMain) {
+    ipcMain.removeHandler('feedback:submit')
+  }
+  ipc.handle('feedback:submit', (_event, args: FeedbackSubmitArgs) => {
     // Validate before typed-array normalization can expand hostile renderer input.
     if (args.images !== undefined) {
       const imageError = validateFeedbackImages(args.images)
