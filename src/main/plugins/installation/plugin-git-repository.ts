@@ -14,6 +14,7 @@ import { gitExecFileAsync, gitExecFileAsyncBuffer } from '../../git/command-runn
 import { MAX_PLUGIN_TOTAL_BYTES } from '../artifacts/plugin-content-hash'
 import { materializePluginGitTree, type PluginGitBytesRunner } from './plugin-git-tree'
 import { PLUGIN_GIT_CLONE_TEMP_PREFIX } from './plugin-git-temp-sweep'
+import { assertCapabilityEnabled } from '../../../shared/disabled-capabilities'
 
 const PLUGIN_GIT_TIMEOUT_MS = 120_000
 // Why headroom over the tree cap: a depth-1 pack of incompressible files carries per-object overhead.
@@ -129,6 +130,9 @@ export async function readPluginGitCommit<T>(
   input: { url: string; ref: string; workingDirectory: string; maxDownloadBytes: number },
   read: (repository: string, commit: string) => Promise<T>
 ): Promise<{ commit: string; value: T }> {
+  // Why gated here: seeding the official and community marketplaces clones them on
+  // launch, and every plugin clone passes through this one function. (ERLI fork)
+  assertCapabilityEnabled('plugins')
   if (!isAllowedPluginGitUrl(input.url)) {
     throw new Error('plugin Git URL must use HTTPS or SSH')
   }
