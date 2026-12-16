@@ -18,6 +18,7 @@ import type {
 } from '../../../shared/plugins/installation/plugin-git-resolution'
 import { runPluginGit } from './plugin-git-repository'
 import { PLUGIN_GIT_LS_REMOTE_TEMP_PREFIX } from './plugin-git-temp-sweep'
+import { assertPluginGitSourceAllowed } from '../../../shared/plugin-git-host-allowlist'
 
 const SHA1_COMMIT_PATTERN = /^[0-9a-f]{40}$/
 
@@ -90,6 +91,16 @@ export async function resolvePluginGitSource(input: {
   }
   if (SHA1_COMMIT_PATTERN.test(ref)) {
     return { ok: true, url: input.url, kind: 'commit', ref, commit: ref }
+  }
+  try {
+    // Why here too: ls-remote reaches the host before any clone does. (ERLI fork)
+    assertPluginGitSourceAllowed(input.url)
+  } catch (error) {
+    return {
+      ok: false,
+      reason: 'unreachable',
+      error: error instanceof Error ? error.message : String(error)
+    }
   }
   const temporaryRoot = await mkdtemp(join(tmpdir(), PLUGIN_GIT_LS_REMOTE_TEMP_PREFIX))
   // Why the same -c policy as the download: ls-remote also follows insteadOf rewrites.
