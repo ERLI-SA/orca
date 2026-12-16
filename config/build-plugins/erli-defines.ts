@@ -4,6 +4,7 @@ import {
   DISABLEABLE_CAPABILITIES,
   isDisableableCapability
 } from '../../src/shared/disabled-capabilities'
+import { isValidPluginGitHost } from '../../src/shared/plugin-git-host-allowlist'
 
 // Why re-exported: upstream's config sits exactly at max-lines, so the fork's import
 // takes the place of this one instead of adding a line.
@@ -32,19 +33,36 @@ const ORCA_DISABLED_CAPABILITIES_LITERAL = (() => {
   }
   return JSON.stringify(requested.join(','))
 })()
+// Why validated here: a typo would ship a build that refuses the company's own plugin
+// host, and nobody would notice until someone tried to install one.
+const ORCA_PLUGIN_GIT_HOSTS_LITERAL = (() => {
+  const requested = (process.env.ORCA_PLUGIN_GIT_HOSTS ?? '')
+    .split(',')
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean)
+  const invalid = requested.filter((entry) => !isValidPluginGitHost(entry))
+  if (invalid.length > 0) {
+    throw new Error(
+      `ORCA_PLUGIN_GIT_HOSTS lists invalid hosts: ${invalid.join(', ')}. ` +
+        'Give bare DNS names such as gitlab.example.com, without user, port or path.'
+    )
+  }
+  return JSON.stringify(requested.join(','))
+})()
 const orcaReleaseRepo = process.env.ORCA_RELEASE_REPO
 const ORCA_RELEASE_REPO_LITERAL =
   typeof orcaReleaseRepo === 'string' && /^[^/\s]+\/[^/\s]+$/.test(orcaReleaseRepo)
     ? JSON.stringify(orcaReleaseRepo)
     : JSON.stringify('stablyai/orca')
 
-/** Adds the fork's constants to a bundle's define block. Main needs both; the renderer
+/** Adds the fork's constants to a bundle's define block. Main needs all of them; the renderer
  *  needs the capability list because the Settings sidebar and the Cmd+J palette filter
  *  on it, and taking the release repo too keeps its feed links on the repo that shipped. */
 export function withErliBuildDefines(define: Record<string, string>): Record<string, string> {
   return {
     ...define,
     ORCA_RELEASE_REPO: ORCA_RELEASE_REPO_LITERAL,
-    ORCA_DISABLED_CAPABILITIES: ORCA_DISABLED_CAPABILITIES_LITERAL
+    ORCA_DISABLED_CAPABILITIES: ORCA_DISABLED_CAPABILITIES_LITERAL,
+    ORCA_PLUGIN_GIT_HOSTS: ORCA_PLUGIN_GIT_HOSTS_LITERAL
   }
 }

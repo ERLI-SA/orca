@@ -20,6 +20,11 @@ declare const ORCA_RELEASE_REPO: string
 // which keeps every capability enabled.
 declare const ORCA_DISABLED_CAPABILITIES: string
 
+// Comma-separated Git hosts plugins may still be installed from when the build
+// disables `plugins`, parsed by `src/shared/plugin-git-host-allowlist.ts`.
+// Substituted from ORCA_PLUGIN_GIT_HOSTS; empty in builds that set nothing.
+declare const ORCA_PLUGIN_GIT_HOSTS: string
+
 // Full commit the build was made from (`git rev-parse HEAD`); official skill installs pin to it.
 declare const ORCA_BUILD_COMMIT: string
 

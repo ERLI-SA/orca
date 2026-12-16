@@ -74,6 +74,10 @@ env:
   # no business doing. An id not listed there fails the build.
   ORCA_DISABLED_CAPABILITIES: >-
     artifacts,computer-use,crash-report,feedback,mobile,orca-account,plugins,privacy,servers,share-skills,star-prompt,whats-new,yolo-default
+  # Git hosts plugins may still be installed from with `plugins` disabled
+  # (`src/shared/plugin-git-host-allowlist.ts`). The company's own GitLab
+  # publishes nothing outside it; the marketplaces on github.com stay blocked.
+  ORCA_PLUGIN_GIT_HOSTS: gitlab.erli.tech
 
 jobs:
   resolve:
@@ -101,7 +105,7 @@ jobs:
         run: |
           set -euo pipefail
           missing=0
-          for constant in ORCA_RELEASE_REPO ORCA_DISABLED_CAPABILITIES; do
+          for constant in ORCA_RELEASE_REPO ORCA_DISABLED_CAPABILITIES ORCA_PLUGIN_GIT_HOSTS; do
             if ! grep -rq "$constant" electron.vite.config.ts config/build-plugins; then
               echo "::error::This ref predates the $constant plumbing."
               missing=1
@@ -341,6 +345,11 @@ jobs:
             echo "::error::the disabled-capability list is not compiled into the packaged main process"
             exit 1
           fi
+          if ! grep -aqF "$ORCA_PLUGIN_GIT_HOSTS" "$workdir/opt/Orca/resources/app.asar" &&
+            ! grep -rqF "$ORCA_PLUGIN_GIT_HOSTS" "$workdir/opt/Orca/resources/app.asar.unpacked/out/main"; then
+            echo "::error::the plugin Git host list is not compiled into the packaged main process"
+            exit 1
+          fi
           rm -rf "$workdir"
           echo "deb OK"
 
@@ -498,6 +507,11 @@ jobs:
           if ! grep -aq "$ORCA_DISABLED_CAPABILITIES" dist/win-unpacked/resources/app.asar &&
             ! grep -rqF "$ORCA_DISABLED_CAPABILITIES" dist/win-unpacked/resources/app.asar.unpacked/out/main; then
             echo "::error::the disabled-capability list is not compiled into the packaged main process"
+            exit 1
+          fi
+          if ! grep -aqF "$ORCA_PLUGIN_GIT_HOSTS" dist/win-unpacked/resources/app.asar &&
+            ! grep -rqF "$ORCA_PLUGIN_GIT_HOSTS" dist/win-unpacked/resources/app.asar.unpacked/out/main; then
+            echo "::error::the plugin Git host list is not compiled into the packaged main process"
             exit 1
           fi
           echo "Windows package OK"
