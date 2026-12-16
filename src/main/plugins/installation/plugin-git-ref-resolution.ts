@@ -96,7 +96,11 @@ export async function resolvePluginGitSource(input: {
     // Why here too: ls-remote reaches the host before any clone does. (ERLI fork)
     assertPluginGitSourceAllowed(input.url)
   } catch (error) {
-    return { ok: false, reason: 'unreachable', error: (error as Error).message }
+    return {
+      ok: false,
+      reason: 'unreachable',
+      error: error instanceof Error ? error.message : String(error)
+    }
   }
   const temporaryRoot = await mkdtemp(join(tmpdir(), PLUGIN_GIT_LS_REMOTE_TEMP_PREFIX))
   // Why the same -c policy as the download: ls-remote also follows insteadOf rewrites.
